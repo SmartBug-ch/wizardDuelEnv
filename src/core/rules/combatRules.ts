@@ -1,9 +1,9 @@
 import type {ActionId, FlatGameState, LayerLevel, LayerFeatures, Combatant} from "../domain/types";
-import {ElementType} from "../domain/types";
+import {ElementType, ALL_ACTIONS} from "../domain/types";
 import {SPELL_BOOK, COMBAT_CONSTANTS, getElementMultiplier} from "../domain/spells";
 import {extractCombatant, writeCombatant} from "../domain/mappers";
 
-const ALL_ACTIONS: readonly ActionId[] = [0, 1, 2, 3, 4, 5];
+
 const LAYER_FEATURES: Readonly<Record<LayerLevel, LayerFeatures>> = {
     1: {
         usesManaAndCooldowns: false,
