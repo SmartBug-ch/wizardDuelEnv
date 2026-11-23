@@ -1,73 +1,97 @@
 export const ElementType = {
-    Neutral: 0,
-    Water: 1,
-    Fire: 2,
-    Plant: 3,
+  Neutral: 0,
+  Water: 1,
+  Fire: 2,
+  Plant: 3,
 } as const;
 
 export type ElementId = (typeof ElementType)[keyof typeof ElementType];
 export type LayerLevel = 1 | 2 | 3 | 4;
+export type ActionId = 0 | 1 | 2 | 3 | 4 | 5;
+
+export interface LayerFeatures {
+  readonly usesManaAndCooldowns: boolean;
+  readonly enablesMeditate: boolean;
+  readonly enablesNeutralNuke: boolean;
+  readonly enablesElementalPersonas: boolean;
+  readonly enablesLowHpCrit: boolean;
+}
 
 export interface FlatGameState {
-    layer: LayerLevel;
-    turn: number;
-    rngState: number; // for random number consistency true States for equivalent random generation so that participants have the same values true the studies.
+  readonly layer: LayerLevel;
+  readonly turn: number;
+  readonly rngState: number; // Deterministic PRNG state for reproducible rollouts and studies
 
-    // Player 1 values
-        // Layer 1
-    p1Hp: number;
-    p1MaxHp: number;
-    p1Element: number;
-        // Layer 2
-    p1Mana: number;
-    p1MaxMana: number;
-    p1Cd0: number; // cool downs for the Attacks
-    p1Cd1: number;
-    p1Cd2: number;
-    p1Cd3: number;
-        //Layer 3
-    p1Shield: number;
-    p1BurnTurns: number;
+  // Player 1 stats
+  // Layer 1
+  readonly p1Hp: number;
+  readonly p1MaxHp: number;
+  readonly p1Element: ElementId;
+  // Layer 2
+  readonly p1Mana: number;
+  readonly p1MaxMana: number;
+  readonly p1PersonaCooldown: number;
+  readonly p1ShiftCooldown: number;
+  // Layer 3
+  readonly p1Shield: number;
+  readonly p1BurnTurns: number;
 
+  // Player 2 stats (Bot)
+  // Layer 1
+  readonly p2Hp: number;
+  readonly p2MaxHp: number;
+  readonly p2Element: ElementId;
+  // Layer 2
+  readonly p2Mana: number;
+  readonly p2MaxMana: number;
+  readonly p2PersonaCooldown: number;
+  readonly p2ShiftCooldown: number;
+  // Layer 3
+  readonly p2Shield: number;
+  readonly p2BurnTurns: number;
+}
 
-    // Player 2 Stats ( Bot )
-        // Layer 1
-    p2Hp: number;
-    p2MaxHp: number;
-    p2Element: number;
-        // Layer 2
-    p2Mana: number;
-    p2MaxMana: number;
-    p2Cd0: number;
-    p2Cd1: number;
-    p2Cd2: number;
-    p2Cd3: number;
-        //Layer 3
-    p2Shield: number;
-    p2BurnTurns: number;
+export interface ResetResult {
+  readonly observation: number[];
+  readonly info: {
+    readonly turn: number;
+    readonly validActionMask: number[];
+  };
 }
 
 export interface StepResult {
-    observation: number[];
-    reward: number;
-    terminated: boolean;
-    truncated: boolean;
-    info: {
-        turn: number;
-        p1Action: number;
-        p2Action: number;
-        validActionMask: number[];
-    }
+  readonly observation: number[];
+  readonly reward: number;
+  readonly terminated: boolean;
+  readonly truncated: boolean;
+  readonly info: {
+    readonly turn: number;
+    readonly p1Action: number;
+    readonly p2Action: number;
+    readonly validActionMask: number[];
+  };
 }
 
 export interface ResetOptions {
-    layer?: LayerLevel;
-    seed?: number;
+  readonly layer?: LayerLevel;
+  readonly seed?: number;
 }
 
-export interface ISimulator {
-    envReset(options?: ResetOptions): {observation: number[]; info: Record<string, unknown> };
-    envStep(action: number): StepResult;
-    getState(): FlatGameState;
-    setState(state: FlatGameState): void;
+export interface SimulatorPort {
+  envReset(options?: ResetOptions): ResetResult;
+  envStep(action: number): StepResult;
+  getState(): FlatGameState;
+  setState(state: FlatGameState): void;
+}
+
+export interface Combatant {
+  readonly hp: number;
+  readonly maxHp: number;
+  readonly mana: number;
+  readonly maxMana: number;
+  readonly element: ElementId;
+  readonly shield: number;
+  readonly burnTurns: number;
+  readonly personaCooldown: number;
+  readonly shiftCooldown: number;
 }
