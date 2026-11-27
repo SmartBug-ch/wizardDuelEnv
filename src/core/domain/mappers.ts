@@ -1,4 +1,4 @@
-import type { Combatant, FlatGameState } from './types';
+import type {Combatant, FlatGameState, LayerLevel} from './types';
 
 export function extractCombatant(state: FlatGameState, isPlayer1: boolean): Combatant {
   return isPlayer1
@@ -54,6 +54,34 @@ export function writeCombatant(
     p2ShiftCooldown: combatant.shiftCooldown,
   };
 }
+
+export function  createFlatGameState(layer: LayerLevel, turn: number, rngState: number, player1: Combatant, player2: Combatant): FlatGameState{
+  return {
+    layer: layer,
+    turn: turn,
+    rngState: rngState,
+    p1Hp: player1.hp,
+    p1MaxHp: player1.maxHp,
+    p1Element: player1.element,
+    p1Mana: player1.mana,
+    p1MaxMana: player1.maxMana,
+    p1PersonaCooldown: player1.personaCooldown,
+    p1ShiftCooldown: player1.shiftCooldown,
+    p1Shield: player1.shield,
+    p1BurnTurns: player1.burnTurns,
+    p2Hp: player2.hp,
+    p2MaxHp: player2.maxHp,
+    p2Element: player2.element,
+    p2Mana: player2.mana,
+    p2MaxMana: player2.maxMana,
+    p2PersonaCooldown: player2.personaCooldown,
+    p2ShiftCooldown: player2.shiftCooldown,
+    p2Shield: player2.shield,
+    p2BurnTurns: player2.burnTurns,
+
+  }
+}
+
 
 export function stateToObservation(state: FlatGameState): number[] {
   return [

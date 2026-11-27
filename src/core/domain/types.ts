@@ -5,9 +5,10 @@ export const ElementType = {
   Plant: 3,
 } as const;
 
+export const ALL_ACTIONS = [0, 1, 2, 3, 4, 5] as const;
+export type ActionId = (typeof ALL_ACTIONS)[number];
 export type ElementId = (typeof ElementType)[keyof typeof ElementType];
 export type LayerLevel = 1 | 2 | 3 | 4;
-export type ActionId = 0 | 1 | 2 | 3 | 4 | 5;
 
 export interface LayerFeatures {
   readonly usesManaAndCooldowns: boolean;
