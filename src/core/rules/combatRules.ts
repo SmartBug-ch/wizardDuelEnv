@@ -78,6 +78,9 @@ export function resolveAction(state: FlatGameState, isPlayer1: boolean, actionId
     if(features.enablesLowHpCrit && damage > 0 && (attacker.hp / attacker.maxHp < COMBAT_CONSTANTS.lowHpThreshold)) {
         damage *= COMBAT_CONSTANTS.lowHpCritMultiplier;
     }
+    if( damage > 0){
+        damage = damage * (attacker.attack / defender.defense)
+    }
     damage = Math.round(damage)
     const absorbedWithShield = features.enablesElementalPersonas ? Math.min(defender.shield, damage) : 0;
     newDefenderHp = Math.max(0, newDefenderHp - (damage - absorbedWithShield));

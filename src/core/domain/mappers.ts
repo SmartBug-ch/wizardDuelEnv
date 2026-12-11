@@ -3,6 +3,8 @@ import type {Combatant, FlatGameState, LayerLevel} from './types';
 export function extractCombatant(state: FlatGameState, isPlayer1: boolean): Combatant {
   return isPlayer1
     ? {
+        attack : state.p1Attack,
+        defense: state.p1Defense,
         hp: state.p1Hp,
         maxHp: state.p1MaxHp,
         mana: state.p1Mana,
@@ -14,6 +16,8 @@ export function extractCombatant(state: FlatGameState, isPlayer1: boolean): Comb
         shiftCooldown: state.p1ShiftCooldown,
       }
     : {
+        attack : state.p2Attack,
+        defense: state.p2Defense,
         hp: state.p2Hp,
         maxHp: state.p2MaxHp,
         mana: state.p2Mana,
@@ -60,6 +64,8 @@ export function  createFlatGameState(layer: LayerLevel, turn: number, rngState: 
     layer: layer,
     turn: turn,
     rngState: rngState,
+    p1Attack: player1.attack,
+    p1Defense: player1.defense,
     p1Hp: player1.hp,
     p1MaxHp: player1.maxHp,
     p1Element: player1.element,
@@ -69,6 +75,8 @@ export function  createFlatGameState(layer: LayerLevel, turn: number, rngState: 
     p1ShiftCooldown: player1.shiftCooldown,
     p1Shield: player1.shield,
     p1BurnTurns: player1.burnTurns,
+    p2Attack: player2.attack,
+    p2Defense: player2.defense,
     p2Hp: player2.hp,
     p2MaxHp: player2.maxHp,
     p2Element: player2.element,

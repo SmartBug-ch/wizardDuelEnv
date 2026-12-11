@@ -5,6 +5,8 @@ import {getValidActionMask, resolveAction} from "./combatRules";
 
 function makeState(overrides? : Partial<FlatGameState>): FlatGameState{
     const basePlayer = {
+        attack: 1,
+        defense: 1,
         hp: 100,
         maxHp: 100,
         mana: 50,

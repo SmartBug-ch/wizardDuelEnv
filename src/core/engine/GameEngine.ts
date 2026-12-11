@@ -9,8 +9,9 @@ import {
     type FlatGameState,
     type ResetOptions,
     type ResetResult,
-    type SimulatorPort, type StepResult
+    type SimulatorPort, type StepResult, type Combatant
 } from "../domain/types";
+import {nextRandom} from "./rng.ts";
 
 
 
@@ -24,23 +25,47 @@ const DEFAULT_VALUES = {
 }
 function createInitialState(options?: ResetOptions): FlatGameState {
     const layer = options?.layer ?? DEFAULT_VALUES.DEFAULT_LAYER;
-    const player = {
-        hp: DEFAULT_VALUES.DEFAULT_MAX_HP,
-        maxHp: DEFAULT_VALUES.DEFAULT_MAX_HP,
-        mana: (layer > 1) ? DEFAULT_VALUES.DEFAULT_START_MANA : 0,
-        maxMana: DEFAULT_VALUES.DEFAULT_MAX_MANA,
-        element: ElementType.Neutral,
-        shield: 0,
-        burnTurns: 0,
-        personaCooldown: 0,
-        shiftCooldown: 0,
-    }
-    return createFlatGameState(layer, 1, options?.seed ?? DEFAULT_VALUES.DEFAULT_SEED, player, player);
+    const [player1, nextRng1] = rollCombatant(layer, options?.seed ?? DEFAULT_VALUES.DEFAULT_SEED);
+    const [player2, nextRng2] = rollCombatant(layer, nextRng1);
+    return createFlatGameState(layer, 1, nextRng2, player1, player2);
 }
 
 function isActionId(action: number): action is ActionId{
     return Number.isInteger(action) && action >= 0 && action < ALL_ACTIONS.length;
 }
+
+function rollCombatant( layer: LayerLevel, rngState: number ): readonly [Combatant, number]{
+        let [randomFloat, nextRng] = nextRandom(rngState);
+        let maxHp = DEFAULT_VALUES.DEFAULT_MAX_HP;
+        let startMana = DEFAULT_VALUES.DEFAULT_START_MANA;
+        const combatBias = Math.round((randomFloat * 2 - 1) * 20);
+        const attack = (100 + combatBias) / 100;
+        const defense = (100 - combatBias) / 100;
+
+        if (layer >= 2){
+            [randomFloat, nextRng] = nextRandom(nextRng);
+
+            const resourceBias = Math.round((randomFloat * 2 - 1) * 20);
+            maxHp = 100 + resourceBias;
+            startMana = 50 - Math.round(resourceBias * 0.75);
+        }
+        const player = {
+            attack: attack,
+            defense: defense,
+            hp: maxHp,
+            maxHp: maxHp,
+            mana: (layer > 1) ? startMana : 0,
+            maxMana: DEFAULT_VALUES.DEFAULT_MAX_MANA,
+            element: ElementType.Neutral,
+            shield: 0,
+            burnTurns: 0,
+            personaCooldown: 0,
+            shiftCooldown: 0,
+        }
+        return [player, nextRng];
+    }
+
+
 
 export class GameEngine implements SimulatorPort{
     private state: FlatGameState;
@@ -152,5 +177,9 @@ export class GameEngine implements SimulatorPort{
         return player1.hp <= 0 || player2.hp <= 0;
 
     }
+
 }
+
+
+
 

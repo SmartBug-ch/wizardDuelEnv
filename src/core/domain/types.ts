@@ -24,6 +24,8 @@ export interface FlatGameState {
   readonly rngState: number; // Deterministic PRNG state for reproducible rollouts and studies
 
   // Player 1 stats
+  readonly p1Attack: number;
+  readonly p1Defense: number;
   // Layer 1
   readonly p1Hp: number;
   readonly p1MaxHp: number;
@@ -38,6 +40,8 @@ export interface FlatGameState {
   readonly p1BurnTurns: number;
 
   // Player 2 stats (Bot)
+  readonly p2Attack: number;
+  readonly p2Defense: number;
   // Layer 1
   readonly p2Hp: number;
   readonly p2MaxHp: number;
@@ -95,4 +99,6 @@ export interface Combatant {
   readonly burnTurns: number;
   readonly personaCooldown: number;
   readonly shiftCooldown: number;
+  readonly attack: number;
+  readonly defense: number;
 }

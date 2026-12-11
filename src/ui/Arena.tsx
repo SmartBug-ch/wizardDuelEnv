@@ -42,14 +42,23 @@ export function Arena({player1, player2, layer, hpDelta}: ArenaProps) {
             </div>
             <div className="player-field-right">
                 <span className="wizard-name">You</span>
-                <div className={`wizard-figure ${p1Meta.className}`}>
-                    {hpDelta && hpDelta.p1 !== 0 && (
-                        <span key={`p1-${hpDelta.turn}`} className={`floating-delta ${hpDelta.p1 > 0 ? `delta-heal` : `delta-damage`}`}>
+                <div className="wizard-stage-row">
+                    <div className={`wizard-figure ${p1Meta.className}`}>
+                        {hpDelta && hpDelta.p1 !== 0 && (
+                            <span key={`p1-${hpDelta.turn}`}
+                                  className={`floating-delta ${hpDelta.p1 > 0 ? `delta-heal` : `delta-damage`}`}>
                             {hpDelta.p1 > 0 ? `+${hpDelta.p1}` : hpDelta.p1}
                         </span>
-                    )}
-                    <img src={wizardSpriteUrl} alt="Wizard" className="wizard-sprite wizard-right"/>
+                        )}
+                        <img src={wizardSpriteUrl} alt="Wizard" className="wizard-sprite wizard-right"/>
+                    </div>
+                    <div className="own-stats">
+                        <span className="pill">⚔️ {player1.attack.toFixed(2)}x </span>
+                        <span className="pill">🛡️ {player1.defense.toFixed(2)}x</span>
+                    </div>
+
                 </div>
+
                 <div className="status-pills">
                     <span className={`pill ${p1Meta.className}`}>{p1Meta.icon} {p1Meta.label}</span>
                     {layer >= 3 && player1.shield > 0 && (
