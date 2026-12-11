@@ -57,7 +57,6 @@ export function BattleHud({player1, player2, layer, turn, onSelectLayer, onReset
                 </div>
             )}
             {layer === 4 && (
-
                 <div className="critical-hit-marker-row">
                     {p2CritHp && (
                         <div className="critical-hit-marker marker-left">

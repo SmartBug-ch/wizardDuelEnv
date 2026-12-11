@@ -15,7 +15,7 @@ const LAYER_FEATURES: Readonly<Record<LayerLevel, LayerFeatures>> = {
     2: {
         usesManaAndCooldowns: true,
         enablesMeditate: true,
-        enablesNeutralNuke: true,
+        enablesNeutralNuke: false,
         enablesElementalPersonas: false,
         enablesLowHpCrit: false,
     },

@@ -13,28 +13,34 @@ interface AppProps{
 }
 
 function App({ engine }: AppProps){
+    const { state, validActionMask, step, reset} = useGameEngine(engine);
+    const player1 = extractCombatant(state, true);
+    const player2 = extractCombatant(state, false);
+    const [lastBotAction, setLastBotAction] = useState<number | null>(null);
+    const [hpDelta, setHpDelta] = useState<{p1 : number; p2 : number; turn: number} | null>(null);
+    function handleAction(action: ActionId) {
+        const prevP1Hp = state.p1Hp
+        const prevP2Hp = state.p2Hp
+        const result = step(action);
+        const next = engine.getState();
 
-  const { state, validActionMask, step, reset} = useGameEngine(engine);
-  const player1 = extractCombatant(state, true);
-  const player2 = extractCombatant(state, false);
-  const [lastBotAction, setLastBotAction] = useState<number | null>(null);
+        setHpDelta({p1: next.p1Hp - prevP1Hp, p2: next.p2Hp - prevP2Hp, turn: next.turn});
+        setLastBotAction(result.info.p2Action);
+    }
 
-  function handleAction(action: ActionId) {
-  const result = step(action);
-  setLastBotAction(result.info.p2Action);
-}
+    function handleSelectLayer(nextLayer: LayerLevel) {
+        reset({ layer: nextLayer });
+        setLastBotAction(null);
+        setHpDelta(null);
+    }
 
-function handleSelectLayer(nextLayer: LayerLevel) {
-  reset({ layer: nextLayer });
-  setLastBotAction(null);
-}
+    function handleReset() {
+        reset({ layer: state.layer });
+        setLastBotAction(null);
+        setHpDelta(null);
+    }
 
-function handleReset() {
-  reset({ layer: state.layer });
-  setLastBotAction(null);
-}
-
-  return (
+    return (
       <main>
           <BattleHud
               player1={player1}
@@ -48,6 +54,7 @@ function handleReset() {
               player1={player1}
               player2={player2}
               layer={state.layer}
+              hpDelta={hpDelta}
           />
           <SpellDeck
               player1={player1}
@@ -58,6 +65,6 @@ function handleReset() {
               onAction={handleAction}
           />
       </main>
-  );
+    );
 }
 export default App;
