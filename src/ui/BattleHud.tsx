@@ -8,9 +8,10 @@ interface BattleHudProps {
     readonly turn: number;
     readonly onSelectLayer: (layer: LayerLevel) => void;
     readonly onReset: () => void;
+    readonly hideControls?: boolean;
 }
 
-export function BattleHud({player1, player2, layer, turn, onSelectLayer, onReset}: BattleHudProps) {
+export function BattleHud({player1, player2, layer, turn, onSelectLayer, onReset, hideControls}: BattleHudProps) {
     const p1HpPercent = player1.hp /player1.maxHp * 100;
     const p2HpPercent = player2.hp /player2.maxHp * 100;
     const p1ManaPercent = player1.mana /player1.maxMana * 100;
@@ -22,15 +23,21 @@ export function BattleHud({player1, player2, layer, turn, onSelectLayer, onReset
     return(
         <header className="hud">
             <div className="hud-controls">
-                {LAYERS.map((l) => (
+                {!hideControls && (
+                <>
+                    {LAYERS.map((l) => (
                     <button key={l} type="button" onClick={() => onSelectLayer(l)} className={l === layer ? 'layer-btn active' : 'layer-btn'}>
                         Layer {l}
                     </button>
-                ))}
+                    ))}
+                </>
+            )}
                 <span>Turn {turn}</span>
-                <button type="button" onClick={onReset} className="reset-btn">
-                    Reset
-                </button>
+                {!hideControls && (
+                    <button type="button" onClick={onReset} className="reset-btn">
+                        Reset
+                    </button>
+                )}
             </div>
             <div className="hud-bar-row">
                 <div className="bar-track bar-left">

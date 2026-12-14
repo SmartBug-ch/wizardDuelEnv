@@ -11,9 +11,10 @@ interface SpellDeckProps {
     lastBotAction: number | null;
     onAction: (action: ActionId) => void;
     suggestions: readonly [ActionId, ActionId] | null;
+    onNextDuel?: () => void
 }
 
-export function SpellDeck({player1, player2, layer, validActionMask, lastBotAction, onAction, suggestions}: SpellDeckProps) {
+export function SpellDeck({player1, player2, layer, validActionMask, lastBotAction, onAction, suggestions, onNextDuel}: SpellDeckProps) {
     const p1Meta = ELEMENT_META[player1.element];
     const SHIFT_ACTIONS = [3,4,5] as const;
     const personaEffect = SPELL_BOOK[2].personaEffects?.[player1.element];
@@ -83,6 +84,9 @@ export function SpellDeck({player1, player2, layer, validActionMask, lastBotActi
                 {player1.hp > 0 && player2.hp <= 0 && (
                     <span className="winner-text">You Win!</span>
                 )}
+                {(player1.hp <= 0 || player2.hp <= 0) && onNextDuel && (
+                    <button type="button" className="next-duel-btn" onClick={onNextDuel}>Next Duel</button>
+                )}
                 {lastBotAction !== null && lastBotAction >= 0 && (
                     <span className="game-info">Last Bot spell: {SPELL_BOOK[lastBotAction as ActionId].name}</span>
                 )}
@@ -111,12 +115,8 @@ export function SpellDeck({player1, player2, layer, validActionMask, lastBotActi
                             )}
                         </button>
                         ))}
-
                 </div>
-
             </div>
-
-
         </section>
 
     );

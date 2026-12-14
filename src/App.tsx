@@ -8,12 +8,19 @@ import {SpellDeck} from "./ui/SpellDeck";
 import type {ActionId, LayerLevel} from "./core/domain/types";
 import {useState} from "react";
 import {getApprenticeSuggestions} from "./core/engine/apprenticePolicies";
+import {readStudyConfigFromUrl} from "./study/studyTypes";
+import {useStudyFlow} from "./study/useStudyFlow";
+import {ConsentScreen} from "./study/ConsentScreen";
+import {RulesModal} from "./study/RulesModal";
+import {NasaTlxModal} from "./study/NasaTlxModal";
 
 interface AppProps{
   readonly engine: GameEngine;
 }
 
 function App({ engine }: AppProps){
+    const [studyConfig] = useState(readStudyConfigFromUrl);
+    const study = useStudyFlow(studyConfig);
     const { state, validActionMask, step, reset} = useGameEngine(engine);
     const suggestions = getApprenticeSuggestions(state, validActionMask);
     const player1 = extractCombatant(state, true);
@@ -42,31 +49,81 @@ function App({ engine }: AppProps){
         setHpDelta(null);
     }
 
+    function handleStartPlaying() {
+        reset({layer: study.currentLayer, seed: Date.now() });
+        setLastBotAction(null);
+        setHpDelta(null);
+        study.startPlaying();
+    }
+    function handleNextDuel() {
+        reset({layer: study.currentLayer, seed: Date.now() });
+        setLastBotAction(null);
+        setHpDelta(null);
+        study.completeDuel();
+    }
+    function handleSubmitTlx() {
+        study.submitTlx();
+        if(studyConfig.group === 'B') {
+            const nextLayer = studyConfig.stageLayers[study.stageIndex + 1]
+            if (nextLayer){
+                reset({ layer: nextLayer, seed: Date.now() });
+                setLastBotAction(null);
+                setHpDelta(null);
+            }
+        }
+    }
+
     return (
       <main>
-          <BattleHud
-              player1={player1}
-              player2={player2}
-              layer={state.layer}
-              turn={state.turn}
-              onSelectLayer={handleSelectLayer}
-              onReset={handleReset}
-          />
-          <Arena
-              player1={player1}
-              player2={player2}
-              layer={state.layer}
-              hpDelta={hpDelta}
-          />
-          <SpellDeck
-              player1={player1}
-              player2={player2}
-              layer={state.layer}
-              validActionMask={validActionMask}
-              lastBotAction={lastBotAction}
-              onAction={handleAction}
-              suggestions={suggestions}
-          />
+          {study.phase === `consent` && (
+              <ConsentScreen
+                  onAccept={study.acceptConsent}
+              />
+          )}
+          {study.phase === 'rules' && (
+              <RulesModal
+                  layersToShow={studyConfig.group === 'A' ? [study.currentLayer] : [1,2,3,4]}
+                  onContinue={handleStartPlaying}
+              />
+          )}
+          {study.phase === 'tlx' && (
+              <NasaTlxModal
+                  semesterNumber={study.stageIndex + 1}
+                  onSubmit={handleSubmitTlx}
+              />
+          )}
+          {study.phase === 'playing' && (
+              <>
+                  <BattleHud
+                      player1={player1}
+                      player2={player2}
+                      layer={state.layer}
+                      turn={state.turn}
+                      onSelectLayer={handleSelectLayer}
+                      onReset={handleReset}
+                      hideControls={studyConfig.isStudyMode}
+                  />
+                  <Arena
+                      player1={player1}
+                      player2={player2}
+                      layer={state.layer}
+                      hpDelta={hpDelta}
+                  />
+                  <SpellDeck
+                      player1={player1}
+                      player2={player2}
+                      layer={state.layer}
+                      validActionMask={validActionMask}
+                      lastBotAction={lastBotAction}
+                      onAction={handleAction}
+                      suggestions={suggestions}
+                      onNextDuel={studyConfig.isStudyMode ? handleNextDuel : undefined}
+                  />
+              </>
+          )}
+          {study.phase === 'done' && (
+              <div>thanks for playing</div> // have to do a thing for this after this all works
+          )}
       </main>
     );
 }
