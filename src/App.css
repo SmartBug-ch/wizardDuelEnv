@@ -371,6 +371,7 @@ main {
 }
 
 .spell-btn {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -387,15 +388,17 @@ main {
   transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
 }
 
-.spell-btn span:first-child {
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.spell-btn span:not(:first-child) {
+.spell-btn > span:not(.apprentice-badges) {
   font-size: 12px;
   font-weight: 500;
   opacity: 0.85;
+}
+
+.spell-btn > span:first-child:not(.apprentice-badges),
+.spell-btn > .apprentice-badges + span {
+  font-size: 15px;
+  font-weight: 700;
+  opacity: 1;
 }
 
 .spell-btn:hover:not(:disabled) {
@@ -458,8 +461,46 @@ main {
   min-width: 0;
 }
 
-.shift-split .spell-btn span:first-child {
+.shift-split .spell-btn > span:first-child:not(.apprentice-badges),
+.shift-split .spell-btn > .apprentice-badges + span {
   font-size: 13px;
+}
+
+/* Apprentice suggestion highlight & corner badges */
+.spell-btn.suggested:not(:disabled) {
+  box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.65), 0 6px 18px rgba(250, 204, 21, 0.22);
+}
+
+.apprentice-badges {
+  position: absolute;
+  top: -11px;
+  right: 8px;
+  display: inline-flex;
+  gap: 4px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.apprentice-head {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 1;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.apprentice-a {
+  border: 2px solid #f59e0b;
+  background: #fef3c7;
+}
+
+.apprentice-b {
+  border: 2px solid #8b5cf6;
+  background: #ede9fe;
 }
 
 /* Center info panel */

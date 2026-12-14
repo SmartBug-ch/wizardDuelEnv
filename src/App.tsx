@@ -5,8 +5,9 @@ import {extractCombatant} from "./core/domain/mappers";
 import {BattleHud} from "./ui/BattleHud";
 import {Arena} from "./ui/Arena";
 import {SpellDeck} from "./ui/SpellDeck";
-import type {ActionId, LayerLevel} from "./core/domain/types.ts";
+import type {ActionId, LayerLevel} from "./core/domain/types";
 import {useState} from "react";
+import {getApprenticeSuggestions} from "./core/engine/apprenticePolicies";
 
 interface AppProps{
   readonly engine: GameEngine;
@@ -14,6 +15,7 @@ interface AppProps{
 
 function App({ engine }: AppProps){
     const { state, validActionMask, step, reset} = useGameEngine(engine);
+    const suggestions = getApprenticeSuggestions(state, validActionMask);
     const player1 = extractCombatant(state, true);
     const player2 = extractCombatant(state, false);
     const [lastBotAction, setLastBotAction] = useState<number | null>(null);
@@ -63,6 +65,7 @@ function App({ engine }: AppProps){
               validActionMask={validActionMask}
               lastBotAction={lastBotAction}
               onAction={handleAction}
+              suggestions={suggestions}
           />
       </main>
     );
