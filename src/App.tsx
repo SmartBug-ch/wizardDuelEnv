@@ -6,13 +6,14 @@ import {BattleHud} from "./ui/BattleHud";
 import {Arena} from "./ui/Arena";
 import {SpellDeck} from "./ui/SpellDeck";
 import type {ActionId, LayerLevel} from "./core/domain/types";
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import {getApprenticeSuggestions} from "./core/engine/apprenticePolicies";
-import {readStudyConfigFromUrl} from "./study/studyTypes";
+import {DUELS_PER_STAGE, type NasaTlxRatings, readStudyConfigFromUrl} from "./study/studyTypes";
 import {useStudyFlow} from "./study/useStudyFlow";
 import {ConsentScreen} from "./study/ConsentScreen";
 import {RulesModal} from "./study/RulesModal";
 import {NasaTlxModal} from "./study/NasaTlxModal";
+import {attachWindowStudyLog, downloadStudyLog, type DuelOutcome, StudyLogger} from "./study/studyLogger";
 
 interface AppProps{
   readonly engine: GameEngine;
@@ -20,6 +21,10 @@ interface AppProps{
 
 function App({ engine }: AppProps){
     const [studyConfig] = useState(readStudyConfigFromUrl);
+    const [logger] = useState(() => new StudyLogger(studyConfig.group));
+    useEffect(() => {
+        attachWindowStudyLog(logger);
+    }, [logger]);
     const study = useStudyFlow(studyConfig);
     const { state, validActionMask, step, reset} = useGameEngine(engine);
     const suggestions = getApprenticeSuggestions(state, validActionMask);
@@ -32,9 +37,47 @@ function App({ engine }: AppProps){
         const prevP2Hp = state.p2Hp
         const result = step(action);
         const next = engine.getState();
+        if(studyConfig.isStudyMode){
+            logger.logDecision({
+                stageIndex: study.stageIndex,
+                layer: state.layer,
+                duelIndex: study.duelsInStage,
+                turn: next.turn,
+                chosenAction: action,
+                botAction: result.info.p2Action as ActionId,
+                suggestions: suggestions,
+                p1Hp: next.p1Hp,
+                p2Hp: next.p2Hp,
+                p1Mana: next.p1Mana,
+                p2Mana: next.p2Mana,
+                p1Element: next.p1Element,
+                p2Element: next.p2Element,
+            })
+
+            if(result.terminated || result.truncated) {
+                let outcome: DuelOutcome = 'draw';
+                if (next.p1Hp <= 0 && next.p2Hp > 0) outcome = 'loss';
+                else if (next.p2Hp <= 0 && next.p1Hp > 0) outcome = 'win';
+
+                logger.logDuelEnd({
+                    stageIndex: study.stageIndex,
+                    layer: state.layer,
+                    duelIndex: study.duelsInStage,
+                    outcome: outcome as DuelOutcome,
+                    totalTurns: next.turn
+                })
+            }
+        }
+
 
         setHpDelta({p1: next.p1Hp - prevP1Hp, p2: next.p2Hp - prevP2Hp, turn: next.turn});
         setLastBotAction(result.info.p2Action);
+
+    }
+    function handleAcceptConsent() {
+        logger.logConsent();
+        study.acceptConsent();
+
     }
 
     function handleSelectLayer(nextLayer: LayerLevel) {
@@ -54,18 +97,32 @@ function App({ engine }: AppProps){
         setLastBotAction(null);
         setHpDelta(null);
         study.startPlaying();
+        logger.startTurnTimer();
     }
     function handleNextDuel() {
+        logger.logNextDuelClick();
+        if(study.duelsInStage + 1 >= DUELS_PER_STAGE) {
+            logger.startTlxTimer();
+        }else{
+            logger.startTurnTimer();
+        }
         reset({layer: study.currentLayer, seed: Date.now() });
         setLastBotAction(null);
         setHpDelta(null);
         study.completeDuel();
     }
-    function handleSubmitTlx() {
+    function handleSubmitTlx(ratings: NasaTlxRatings) {
+        logger.logTlx({
+            stageIndex: study.stageIndex,
+            semesterNumber: study.stageIndex + 1,
+            layer: study.currentLayer,
+            ratings: ratings
+        })
         study.submitTlx();
         if(studyConfig.group === 'B') {
             const nextLayer = studyConfig.stageLayers[study.stageIndex + 1]
             if (nextLayer){
+                logger.startTurnTimer();
                 reset({ layer: nextLayer, seed: Date.now() });
                 setLastBotAction(null);
                 setHpDelta(null);
@@ -77,7 +134,7 @@ function App({ engine }: AppProps){
       <main>
           {study.phase === `consent` && (
               <ConsentScreen
-                  onAccept={study.acceptConsent}
+                  onAccept={handleAcceptConsent}
               />
           )}
           {study.phase === 'rules' && (
@@ -122,7 +179,12 @@ function App({ engine }: AppProps){
               </>
           )}
           {study.phase === 'done' && (
-              <div>thanks for playing</div> // have to do a thing for this after this all works
+              <div className='study-overlay'>
+                  <div className='scroll-card'>
+                      <h2>thanks for participating</h2>
+                      <button type='button' onClick={() => downloadStudyLog(logger.getSessionLog())}>Download study data</button>
+                  </div>
+              </div>
           )}
       </main>
     );
